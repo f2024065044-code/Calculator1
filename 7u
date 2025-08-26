@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator of Everything</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #007bff;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    .container {
+      max-width: 700px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    select, input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .result {
+      margin-top: 10px;
+      padding: 10px;
+      background: #f0f0f0;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Calculator of Everything</h1>
+  </header>
+  <div class="container">
+    <label for="type">Choose Calculator:</label>
+    <select id="type" onchange="switchCalculator()">
+      <option value="basic">Basic Math</option>
+      <option value="percent">Percentage</option>
+      <option value="bmi">BMI</option>
+      <option value="loan">Loan / EMI</option>
+      <option value="currency">Currency Converter</option>
+      <option value="length">Length Converter</option>
+      <option value="temp">Temperature Converter</option>
+      <option value="datediff">Date Difference</option>
+      <option value="age">Age Calculator</option>
+      <option value="ohm">Ohm's Law</option>
+      <option value="discount">Discount</option>
+      <option value="fuel">Fuel Trip Cost</option>
+    </select>
+
+    <div id="calculator-area"></div>
+    <div id="result" class="result">Result will appear here</div>
+  </div>
+
+  <script>
+    const calcArea = document.getElementById("calculator-area");
+    const result = document.getElementById("result");
+
+    function switchCalculator() {
+      const type = document.getElementById("type").value;
+      let html = "";
+      result.innerText = "Result will appear here";
+
+      if (type === "basic") {
+        html = `<input id="expr" placeholder="Enter expression (12*(5+3)/2)">
+                <button onclick="basicCalc()">Calculate</button>`;
+      }
+      else if (type === "percent") {
+        html = `<input id="base" placeholder="Base value">
+                <input id="pct" placeholder="Percent (%)">
+                <button onclick="percentCalc()">Calculate</button>`;
+      }
+      else if (type === "bmi") {
+        html = `<input id="cm" placeholder="Height (cm)">
+                <input id="kg" placeholder="Weight (kg)">
+                <button onclick="bmiCalc()">Calculate</button>`;
+      }
+      else if (type === "loan") {
+        html = `<input id="p" placeholder="Principal">
+                <input id="rate" placeholder="Annual Interest %">
+                <input id="years" placeholder="Years">
+                <button onclick="loanCalc()">Calculate</button>`;
+      }
+      else if (type === "currency") {
+        html = `<input id="amt" placeholder="Amount">
+                <select id="from"><option>USD</option><option>EUR</option><option>PKR</option><option>INR</option></select>
+                <select id="to"><option>USD</option><option>EUR</option><option>PKR</option><option>INR</option></select>
+                <button onclick="currencyCalc()">Convert</button>`;
+      }
+      else if (type === "length") {
+        html = `<input id="m" placeholder="Meters">
+                <button onclick="lengthCalc()">Convert</button>`;
+      }
+      else if (type === "temp") {
+        html = `<input id="c" placeholder="Celsius">
+                <button onclick="tempCalc()">Convert</button>`;
+      }
+      else if (type === "datediff") {
+        html = `<input type="date" id="d1">
+                <input type="date" id="d2">
+                <button onclick="dateDiffCalc()">Calculate</button>`;
+      }
+      else if (type === "age") {
+        html = `<input type="date" id="dob">
+                <button onclick="ageCalc()">Calculate</button>`;
+      }
+      else if (type === "ohm") {
+        html = `<input id="v" placeholder="Voltage (V)">
+                <input id="i" placeholder="Current (A)">
+                <input id="r" placeholder="Resistance (Ω)">
+                <button onclick="ohmCalc()">Calculate</button>`;
+      }
+      else if (type === "discount") {
+        html = `<input id="price" placeholder="Original Price">
+                <input id="disc" placeholder="Discount %">
+                <button onclick="discountCalc()">Calculate</button>`;
+      }
+      else if (type === "fuel") {
+        html = `<input id="dist" placeholder="Distance (km)">
+                <input id="avg" placeholder="Mileage (km/l)">
+                <input id="fprice" placeholder="Fuel Price (/l)">
+                <button onclick="fuelCalc()">Calculate</button>`;
+      }
+      calcArea.innerHTML = html;
+    }
+
+    // === Calculator Functions ===
+    function basicCalc() {
+      try {
+        const expr = document.getElementById("expr").value;
+        const val = Function(`return (${expr})`)();
+        result.innerText = "Result: " + val;
+      } catch { result.innerText = "Error in expression"; }
+    }
+    function percentCalc() {
+      const base = parseFloat(document.getElementById("base").value)||0;
+      const pct = parseFloat(document.getElementById("pct").value)||0;
+      result.innerText = `${pct}% of ${base} = ${(base*pct/100).toFixed(2)}`;
+    }
+    function bmiCalc() {
+      const cm = parseFloat(document.getElementById("cm").value);
+      const kg = parseFloat(document.getElementById("kg").value);
+      if(cm>0&&kg>0){const h=cm/100;const bmi=(kg/(h*h)).toFixed(1);
+        let s=bmi<18.5?"Underweight":bmi<25?"Normal":bmi<30?"Overweight":"Obese";
+        result.innerText=`BMI: ${bmi} (${s})`;
+      } else result.innerText="Invalid input";
+    }
+    function loanCalc() {
+      const P=parseFloat(document.getElementById("p").value)||0;
+      const r=(parseFloat(document.getElementById("rate").value)||0)/12/100;
+      const n=(parseFloat(document.getElementById("years").value)||0)*12;
+      const EMI=r>0&&n>0?(P*r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1):(n>0?P/n:0);
+      result.innerText=`Monthly EMI: ${EMI.toFixed(2)}`;
+    }
+    function currencyCalc() {
+      const amt=parseFloat(document.getElementById("amt").value)||0;
+      const from=document.getElementById("from").value;
+      const to=document.getElementById("to").value;
+      const rates={USD:1,EUR:0.92,PKR:278,INR:84};
+      const usd=amt/(rates[from]||1);
+      const out=usd*(rates[to]||1);
+      result.innerText=`${amt} ${from} = ${out.toFixed(2)} ${to}`;
+    }
+    function lengthCalc() {
+      const m=parseFloat(document.getElementById("m").value)||0;
+      result.innerText=`${m}m = ${(m/1000).toFixed(3)} km, ${(m*3.28).toFixed(2)} ft, ${(m/1609).toFixed(3)} miles`;
+    }
+    function tempCalc() {
+      const C=parseFloat(document.getElementById("c").value);
+      if(!isNaN(C)) result.innerText=`${C}°C = ${(C*9/5+32).toFixed(2)}°F = ${(C+273.15).toFixed(2)}K`;
+      else result.innerText="Invalid input";
+    }
+    function dateDiffCalc() {
+      const d1=new Date(document.getElementById("d1").value);
+      const d2=new Date(document.getElementById("d2").value);
+      if(d1&&d2){const diff=Math.abs(d2-d1);
+        result.innerText=`Days: ${(diff/86400000).toFixed(1)}, Hours: ${(diff/3600000).toFixed(1)}`;
+      } else result.innerText="Invalid dates";
+    }
+    function ageCalc() {
+      const dob=new Date(document.getElementById("dob").value);
+      if(!dob.getTime()) return result.innerText="Invalid date";
+      const now=new Date();let y=now.getFullYear()-dob.getFullYear();
+      let m=now.getMonth()-dob.getMonth();let d=now.getDate()-dob.getDate();
+      if(d<0){m--;d+=new Date(now.getFullYear(),now.getMonth(),0).getDate();}
+      if(m<0){y--;m+=12;}
+      result.innerText=`Age: ${y} years, ${m} months, ${d} days`;
+    }
+    function ohmCalc() {
+      const V=parseFloat(document.getElementById("v").value);
+      const I=parseFloat(document.getElementById("i").value);
+      const R=parseFloat(document.getElementById("r").value);
+      let out=[];
+      if(!isNaN(V)&&!isNaN(I)) out.push("R="+(V/I).toFixed(2)+"Ω");
+      if(!isNaN(V)&&!isNaN(R)) out.push("I="+(V/R).toFixed(2)+"A");
+      if(!isNaN(I)&&!isNaN(R)) out.push("V="+(I*R).toFixed(2)+"V");
+      result.innerText=out.join(", ")||"Enter at least two values";
+    }
+    function discountCalc() {
+      const P=parseFloat(document.getElementById("price").value)||0;
+      const d=(parseFloat(document.getElementById("disc").value)||0)/100;
+      result.innerText=`Final Price: ${(P-P*d).toFixed(2)}, You save ${(P*d).toFixed(2)}`;
+    }
+    function fuelCalc() {
+      const D=parseFloat(document.getElementById("dist").value)||0;
+      const A=parseFloat(document.getElementById("avg").value)||0;
+      const P=parseFloat(document.getElementById("fprice").value)||0;
+      const liters=A>0?D/A:0; const cost=liters*P;
+      result.innerText=`Fuel: ${liters.toFixed(2)} L, Cost: ${cost.toFixed(2)}`;
+    }
+
+    switchCalculator(); // load first
+  </script>
+</body>
+</html>
